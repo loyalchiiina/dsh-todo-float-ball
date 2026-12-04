@@ -1,9 +1,170 @@
 ## 1.0.1 — 2026-11-26
 
 - perf: 悬浮球可见性安全网轮询（2s）回调开头加 document.hidden 门控；窗口不可见时直接返回，不再每 2 秒跑一遍 applyBallVisibility / syncFromSessions / 主题与皮肤同步。理由 = 该定时器为永久常驻 safety net（旧 20 分钟上限被故意移除），后台时全是空转。
+## 1.3.8
+- 文档与市场配图更新（无代码逻辑变更，纯发布一致性）：
+  - 新增右侧边栏「待办」形态真实效果图 `docs/images/sidebar-todo.png` 并置于 `screenshots.json` 首位、README 效果图区首图，突出「双形态、不遮挡对话」卖点；
+  - `package.json` description 重写为双形态卖点口径（悬浮球 ⇄ 官方右侧边栏页签，同一套功能随时互切，侧边栏展开不遮挡对话，跟随系统深浅主题），补「适配内核 0.2.3+，Desktop + Web 双端可用」。
+
+## 1.3.7
+- 修复侧边栏「已完成 · N / 已抛弃 · N」折叠行文字太模糊：
+  - 字号 9px→13px（`.tfb-side .tfb-histoggle`），空态/固定名 9px→12.5px；
+  - 颜色提为 `--sb-fg` 主前景 + `opacity:1` + `font-weight:600`（原 `--sb-fg2` + `.92` 压暗）；
+  - `.tfb-sect/.tfb-hist-h/.tfb-more` 同步提为主前景不透明加粗。
+
+## 1.3.6
+- 深色模式下侧边栏背景与主对话统一：`--sb-bgA/--sb-bgB` 改为 `transparent`，容器 `.tfb-side` 去底色与边框，让宿主面板底色自然透出，与主对话一致（原先自带 `rgba(23,23,25,.97)` 深灰，与主对话有色差）。
+- 修复侧边栏底部（固定会话 `tfb-pinsec`）与空态文字看不清：`.tfb-pinsec`/`.tfb-pinsec *` 提升为 `--sb-fg` 主前景、`opacity:1`；`.tfb-empty` 提为 `--sb-fg2`、`opacity:1`（原被 `.9` 透明度压暗导致对比度不足）。
+
+## 1.3.5
+- 气泡提示改为**跟随浅色/深色两套主题**：用 `detectSystemDark()`（`prefers-color-scheme` + 宿主 `data-theme`/`class` 提示）判定——
+  - 深色主题：不透明深底 `#1b2029` + 白字 + 边框 `#3a4353`；
+  - 浅色主题：不透明白底 `#ffffff` + 深字 `#1b2029` + 边框 `#c8cfda`。
+- 内联绘制与 CSS 规则同步；CSS 追加 `@media (prefers-color-scheme: light)` 覆盖，两套主题下均实色不发虚、字色对比清晰。
+
+## 1.3.4
+- 气泡提示彻底改为**完全不透明深色底 `#1b2029` + 纯白加粗 13px 字**：移除所有 alpha 透明度（原 `rgba(...,.96/.97)`）、移除 backdrop 模糊，`showSidebarHint()` 内联绘制与 CSS 规则一并统一。浅色/深色主题下均不发虚、清晰可读（用户明确"不建议透明"）。
+- 气泡尺寸略放大：max-width 300px、内边距 9/14px、圆角 10px。
+
+## 1.3.3
+- 气泡提示（`.tfb-hint` / `.tfb-hint.tfb-float`）改为不透明深底 `#1f2430` + 纯白加粗 12px 字 + 更强边框与投影，浅色/深色主题下都清晰可读（原先取 `--ptx/--pbgA` 令牌，浅色主题下对比度不足）。
+- 侧边栏整体字号放大一号：容器正文 12.5→13.5px、列表文本 12.5→13.5px、标题 13→14px、计数/序号 11.5→12.5px。
+- 左键点胶囊的气泡提醒改为以「侧边栏真实存在」(`paneReallyVisible()`) 为准，不再依赖 mode 标志——任何情况下侧边栏在屏时点胶囊都只弹气泡提醒、不展开。
+
+## 1.3.2
+- 修复「胶囊（悬浮球/胶囊）完全展不开」根本问题：`forceFoldPopover()` 合住面板时写了内联 `display:none`，而 `show()` 展开时从不清除该内联值。内联 `display:none` 优先级高于 `.tfb-panel.tfb-open{display:block}`，导致第一次合住后面板被永久钉死。
+  - `forceFoldPopover()` 不再写内联 `display:none`（改由 CSS `.tfb-panel{display:none}` + 移除 `tfb-open` 类负责收起）。
+  - `show()` 展开前显式 `ui.panel.style.display = ""` 清除任何历史内联 display。
+- 移除上一版临时诊断埋点 `window.__tfbDiag`。
 
 # Changelog
 
+## 1.3.1
+- 修 1.3.0 回归「胶囊完全展不开」：show() 守卫与 renderSidebar 不变量原本只看 sbMounted / displayMode 这两个可能卡死的标志位，现改为 paneReallyVisible()（真实检测侧边栏 DOM 节点是否已挂载且有尺寸）。侧边栏不在时胶囊正常展开，只有在侧边栏真的显示时才拦/合。
+## 1.3.0
+- 单一收口 forceFoldPopover()：强制清 expanded + 去 .tfb-open + 内联 display:none + 校验，绕过「已隐藏/残留类」的软判断；openSidebarPane、sidebarMount 两处、renderSidebar 每次重绘、show() 守卫全部改走它。
+- show() 守卫改为「sbMounted 就拒绝并强制合住」，不再只看 displayMode，杜绝任何路径在侧边栏挂着时展开面板。
+- renderSidebar 每次重绘加硬不变量：只要 pane 挂载且面板仍开着，立刻 forceFold —— 保证侧边栏显示期间胶囊面板绝不同屏。
+
+## 1.2.9
+- 真根因修复：endDrag 里左键「通用 toggle 展开」跑在「侧边栏是否占用界面」判断之前，导致侧边栏开着时左键先展开面板（两套列表同屏、也就不需要气泡），随后判断再把面板关掉。调换顺序：侧边栏占用界面时左键只提示、绝不展开。
+- 气泡显示时同时内联刷写样式并置 opacity:1，保证一定可见；1.8s 后内联 opacity:0 隐藏并移除节点。
+
+## 1.2.7
+- 气泡改挂到 <body> 顶层并全部内联样式，彻底不受 shadow root / overflow / 宿主 skin 影响，必显；
+- 去掉「只提示一次」的门（hint-seen），每次尝试展开都提示，1.8s 后自动移除节点，不长驻。
+
+## 1.2.6
+- 修气泡「一直显示不关闭」：定时器真正清掉内联 opacity/transform 并加 .tfb-hint-off（!important opacity:0），并加兜底样式；同时气泡只在首次出现（写 hint-seen 标记），之后不再打扰。
+
+## 1.2.5
+- 气泡提醒改为「按需创建」：侧边栏开着时左键点胶囊，若模板里的 .tfb-hint 节点不存在就即时 new 一个并定位到胶囊上方，彻底修好「气泡改了几次都不出现」。
+- 侧边栏展开时胶囊只允许「合并条/隐藏」两态，任何入口都不展开面板；胶囊展开时无论走眼睛按钮还是从侧边栏列表点待办打开侧边栏，胶囊都先合住（openSidebarPane 与 sidebarMount 双双兜底 hide）。
+
+## 1.2.4
+- 侧边栏展开时胶囊面板绝不允许展开（show() 加硬门）：侧边栏占用界面时，胶囊只能是「合并条」或「隐藏」两种状态，不能展开成面板，彻底消除「待办清单 + 胶囊面板」同屏两套列表。
+- 去掉面板里「进行中」任务行的左侧蓝色光条（inset box-shadow 与旋转 conic 边缘光），行背景交给斑马纹；悬浮球本体（orb 的 rim/ring 光圈）不受影响。
+
+## 1.2.3
+- 侧边栏开着时左键点胶囊：现在真的会弹出「先关掉侧边栏才能展开胶囊面板」气泡提醒（此前 showSidebarHint 在 shadow root 内取不到 hint 元素而静默失败）。
+- 侧边栏眼睛按钮（显示/隐藏胶囊）改为按意图位判断，不再读像素，第一次点击就能正确显示胶囊。
+- 胶囊已展开时从侧边栏打开或点待办清单：先收起胶囊面板，保证同一时刻只有一个界面（不再出现两套列表）。
+- 修复侧边栏里任务状态图标（对勾 ✓ / 圆圈 ○）不显示的问题：之前被 `.tfb-side .tfb-ico{display:none}` 误隐藏，现已恢复并按状态着色。
+
+## 1.2.2 (2026-12-04) — 侧边栏视觉精简 + 修「X 掉侧边栏胶囊不回来」
+
+### 一句话
+按用户要求精简侧边栏列表外观（去光效、去左侧图标、改斑马纹），并修掉一个真 bug：在侧边栏里用眼睛按钮隐藏胶囊后，X 掉侧边栏胶囊不回来——现在保证**任一时刻必显示一种且只显示一种**（胶囊或侧边栏）。
+
+### 改动
+- **A 去蓝色光效**：侧边栏进行中行去掉 `box-shadow:inset 2px 0 0` 左侧色条与脉动动画，行背景交给斑马纹。
+- **B 去左侧图标**：`.tfb-side .tfb-ico{display:none!important}`，侧边栏列表行不再显示 ✓/○/旋转圈。
+- **C 斑马纹**：奇数行 `var(--sb-row)`、偶数行透明，按位置交替，不再额外加背景块。
+- **D 修 bug（必显示一种）**：`sidebarUnmount` 清 `BALL_HIDDEN_BY_PANE`、置 `BALL_FORCED=true`、写 `BALL_VIS_KEY=1`、形态落回 ball；`applyBallVisibility` 新增硬不变量 `if(!paneOwnsSurface) ballShow=true`（侧边栏没挂载时胶囊必显示）；胶囊标签显隐改跟 `ballShow`（原来跟 `bw`，隐藏后标签不恢复）；删掉会误判的 `providerGone` 兜底。
+
+### 验证
+- harness 探针新增「6b 侧边栏内隐藏胶囊 → 6c X 掉侧边栏」两步实测：6b `visKey=0/ballDisplay=none`（隐藏成功），6c `mode=ball/visKey=1/ballDisplay=auto`（胶囊回来），规则 1/2/3/4 全绿。
+- `node --check` 通过；部署 SHA256 与源码一致（`67024E5E…803B00`），无 BOM。
+
+## 1.2.1 (2026-12-04) — 四态互切按用户规则重做（实测全绿）
+
+### 一句话
+用户给出四条互切规则（胶囊↔侧边栏），1.2.0 的实现与规则不符；本版按规则逐条重做，并用离线 harness 探针把每一步的「胶囊是否显示 / 面板是否展开」实测出来，八步全绿。
+
+### 规则（用户原话归纳）
+1. 从胶囊点「显示到侧边栏」→ 跳转侧边栏，胶囊自动消失。
+2. 关掉侧边栏（X）→ 胶囊自动弹回；此时侧边栏已关，胶囊面板可正常展开。
+3. 从胶囊跳侧边栏后，可用侧边栏里的按钮把胶囊显示/隐藏。
+4. 胶囊被显示出来时**不能展开面板**：左键点胶囊只提示「先关掉侧边栏」，右键仍可变形。
+
+### 修复
+- **胶囊一直不显示（真根因）**：`applyBallVisibility()` 用 `document.querySelector("#dsh-tfb-root")` 找球，但球在 Shadow DOM 里，永远返回 null → 整条可见性管线是死代码。改为 `ui.ball → ui.root.querySelector → document.querySelector` 三级兜底。
+- **规则 3**：胶囊标签显隐去掉 `!paneOwnsSurface` 条件，侧边栏开着也能显示胶囊；pane 规则改为每次求值、不再自我解除（原版会把 `BALL_HIDDEN_BY_PANE` 复位，导致下一次 render/轮询又把球显示回来）。
+- **规则 3 按钮判据**：眼睛按钮改用意图位 `!BALL_HIDDEN_BY_PANE && ballVisible()` 判断当前是否显示（原读 `ui.ball.style.display` 不可靠，首次点击总走「隐藏」分支）。
+- **规则 4**：`endDrag` 左键分支在 `displayMode()==="sidebar" && sbMounted` 时只 `showSidebarHint()` 提示、不展开面板；右键走 `contextmenu` 通道不受影响。
+- **规则 2**：`sidebarUnmount` 清 `BALL_HIDDEN_BY_PANE`、把存储形态落回 `ball`、`restoreCapsule()` + `applyBallVisibility()` + `render()`，胶囊自动弹回。
+
+### 验证
+- 离线 harness 探针（`_preview/harness.mjs` 的 RULES PROBE 段）八步实测：init→胶囊→侧边栏→眼睛显示/隐藏/再显示→左键点胶囊（popoverOpen 恒 false，仅提示）→关闭侧边栏（mode 落回 ball、胶囊回来），全部符合规则。
+- `node --check` 通过；部署到 desktop 实装后 SHA256 与源码一致（`F72CEE83…ED6DBA`），无 BOM。
+
+
+## 1.2.0 (2026-12-04) — 侧边栏形态定版收尾
+
+### 一句话
+1.1.0 把侧边栏形态立起来，1.2.0 把它**收干净**：配色彻底与悬浮球皮肤解耦（只跟系统深浅）、隐藏官方原生 todo 面板、修掉计数/归档边界两处会让人误判进度的 bug、补上两种形态互切时的四个交互漏洞。
+
+### 修复
+- **计数口径**：侧边栏页头「待办 x/y」原先 `countsOf(currentList())` 会把历史折叠 + 已抛弃归档行算进分母（出现过 `47/86` 这类偏大数字）；改为与悬浮球面板/进度环同一口径 `countsOf(snapshotList())`。已用 `git` 实证：v1.0.0 无侧边栏代码、可见计数一直是 `snapshotList`，此偏差**由 1.1.0 引入**，非历史遗留。
+- **快照边界冻结（PLAN-A10）**：`setSessionTodos` 原先把「新到行的边界」冻结成上一帧的值，导致新 `todo_write` 写入的行落进历史折叠区（看上去「任务还在转」却不在进行中）。改为授权帧推进边界 `snapLen = min(norm.length, merged.length)`。
+- **存档回放（PLAN-A11）**：`restorePersisted` 原先照搬 localStorage 里旧的 `snapLen`，刷新后边界仍是错的；改为仅当 `rec.planKey === planKey(norm)`（同一计划）才沿用，否则 `norm.length`，并在持久化时写入 `planKey`。
+- **归档行不再旋转**：历史区与已抛弃区的 `in_progress` 行原先沿用进行中脉动动画，视觉上与「真的在跑」无法区分；现按 `__archived` 标记渲染为灰勾静态、`opacity:.62`、`animation:none`。
+- **切回悬浮球后侧边栏没关**：`toBall` 由「只切模式」改为 `hide() → closeSidebarPane() → setDisplayMode("ball")`；`setDisplayMode("ball")` 追加硬兜底（宿主未提供任何关闭 API 时直接 `sidebarUnmount` 收掉 DOM），不会再留一份清单在屏幕上。
+- **页签被关掉后按钮叫不回来**：`toSidebar` 由「只切模式」改为**无条件** `openSidebarPane()`，不依赖 `tabs.register` 是否已就绪。
+- **侧边栏模式下点悬浮球**：原先会展开第二份同一清单；现在直接隐藏悬浮球本身（写 `BALL_VIS_KEY=0`），清单只留在侧边栏一处。
+
+### 配色（定版）
+- 侧边栏配色**只跟随系统深色/浅色**（`prefers-color-scheme` 优先，宿主 `data-theme`/`class` 兜底，并监听 `change` 实时切换），**与悬浮球皮肤彻底解耦**：无论悬浮球用哪款皮肤，侧边栏都按系统主题出「深底白字 / 浅底黑字」两套高对比调色板。
+- 深色：正文与标题 `#ffffff`、已完成对勾 `#3ddc84`、进行中 `#f0b96b`、待办 `#b9bec5`、底 `rgba(23,23,25,.97)` 实色 + 1px 描边 + 8px 圆角（去渐变、去蓝光）；浅色：正文 `#000000`、已完成 `#12934a`。
+- 状态色只作用于图标（勾/点），文字始终走正文前景色 —— 不再出现「一个亮一个暗」。
+
+### 新增
+- **隐藏官方原生 todo 面板**：向 `document.head` 注入 `#dsh-tfb-hide-official` 样式，隐藏 `[data-testid="todo-panel"]`（官方那条「任务 N 已完成」折叠条），避免与插件自己的清单重复；`display:none` 不影响插件读取官方面板作数据兜底。
+- **两种形态**：`悬浮球`（原样保留）/ `右侧边栏`（与官方时间线同一位置）。选择记在 `dsh-todo-float-ball-mode`，重启后保持；进侧边栏形态自动隐藏悬浮球与胶囊，切回自动恢复。
+- **切换入口**：球面板顶部按钮组新增「侧边栏」按钮（`data-act="toSidebar"`，排在「切换布局」之后）；侧边栏页头有「回到悬浮球」按钮（`data-act="toBall"`）。
+- **注册方式**（与官方内核契约一致，不依赖任何第三方 sidebar 插件）：`inject` 增加 `slots`/`sidebarRight`/`sidebarRightTabs`；`sidebarRightTabs.register({id, kind, priority:"builtin", title, guide})` 注册页签；`slots.inject("sidebar.right.pane.tab", …)` + `slots.register({name, key})` 提供内容；打开用 `sidebarRight.openTab(kind, {})`。guide 图标自绘 SVG（吃 `{size}`、`currentColor`）。
+- **功能完全一致**：侧边栏复用同一份数据层与渲染函数（`historySectionHtml` / `pinnedHtml`），点击回放走**同一个**动作分发器 `ROOT_CLICK` —— 勾选、复制、隐藏、历史折叠、清空历史、恢复已隐藏、固定多会话、检查更新全部与悬浮球面板等价，不存在两套逻辑。
+- **安全网**：`sbMounted` 卸载钩子 —— 页签被关掉/布局切换/热重载时自动把悬浮球放回来，绝不会「两个入口都消失」。
+
+### 实现要点
+- 页签**不重写业务逻辑**：React 组件只建一个独立 shadow root 当容器，内部由现有命令式渲染器绘制；样式复用同一份 `cssText()` + 追加侧边栏覆盖，130 款皮肤在侧边栏里同样生效且不污染宿主。
+- 单一渲染入口：`render()` 末尾统一驱动 `renderSidebar(false)`，两处数字不可能分叉；`document.hidden` 时跳过重绘（沿用 1.0.1 性能门控）。
+- 窄宽度适配：标题行 `flex-wrap:nowrap` + 文本省略、按钮固定 22×22，320px 宽不折行不横滚。
+- 已知降级：侧边栏内不提供「重命名固定会话」（该编辑器为球面板专有）；客户端拿不到 React 时拒绝切侧边栏并回退悬浮球。
+## 1.1.0 (2026-12-04) — 新增「右侧边栏形态」
+
+### 一句话
+原来只有一个悬浮球形态，展开面板会浮在对话框上；现在多一个**官方右侧边栏页签**形态（和官方时间线 dsh-timeline 同一处位置），展开时完全不遮挡对话区，并且随时可以一键切回悬浮球。
+
+### 修复
+- **侧边栏页头计数与悬浮球口径不一致**：侧边栏页头「待办 x/y」原先用 `countsOf(currentList())`（含历史折叠 + 已抛弃的归档行），会显示成 `47/86` 这类偏大的数字；现改为与悬浮球面板/进度环同一口径 `countsOf(snapshotList())`（只统计当前最新快照，历史与已抛弃仅作归档展示、不计入）。两处数字从此永远一致。
+### 配色（跟随系统深色/浅色，与悬浮球皮肤解耦）
+- 侧边栏配色**只跟随系统深色/浅色**（`prefers-color-scheme` + 宿主 `data-theme`/`class` 兜底，并监听 `change` 实时切换），**与悬浮球皮肤完全解耦**：无论悬浮球用哪款皮肤，侧边栏都按系统主题给「深底浅字 / 浅底深字」两套高对比调色板，状态色（完成/待办/进行中）各自适配；不再出现深底深字看不清、或与悬浮球面板一明一暗的问题。
+### 新增
+- **两种形态**：`悬浮球`（原样保留）/ `右侧边栏`。选择记在 `dsh-todo-float-ball-mode`，重启后保持；进侧边栏形态时自动隐藏悬浮球，切回时自动恢复。
+- **切到侧边栏**：面板顶部按钮组新增「侧边栏」图标按钮（`data-act="toSidebar"`，排在「切换布局」之后），点一下即开右侧栏页签。
+- **切回悬浮球**：侧边栏页签顶部右侧的「回到悬浮球」图标按钮（`data-act="toBall"`）；面板顶部按钮组里也有同名按钮。
+- **注册方式**（与官方内核契约一致，不依赖任何第三方 sidebar 插件）：`exports.inject` 增加 `slots`/`sidebarRight`/`sidebarRightTabs`；`ctx.sidebarRightTabs.register({id, kind, priority:"builtin", title, guide})` 注册页签；`ctx.slots.inject("sidebar.right.pane.tab", …)` + `ctx.slots.register({name:"sidebar.right.pane.tab", key})` 提供页签内容；打开用 `ctx.sidebarRight.openTab(kind, {})`（放在点击回调里调用）。页签 guide 图标为自绘 SVG（吃 `{size}`、`currentColor`），不留方块占位符。
+- **功能完全一致**：侧边栏复用同一份数据层与同一个渲染函数（`historySectionHtml` / `pinnedHtml`），点击事件通过回放走**同一个**动作分发器 `ROOT_CLICK`，所以勾选样式、📋复制、✕隐藏、历史折叠、清空历史、恢复已隐藏、固定多会话、检查更新全部与悬浮球面板行为一致，不存在两套逻辑走偏。
+
+### 实现要点
+- 侧边栏页签 **不重写业务逻辑**：React 组件只负责建一个独立 shadow root 当容器，内部由现有命令式渲染器绘制；样式复用同一份 `cssText()` 皮肤表 + 追加侧边栏布局覆盖，所以 130 款皮肤在侧边栏里同样生效，且不会污染宿主界面。
+- 单一渲染入口：`render()` 末尾统一驱动 `renderSidebar(false)`，两处数字不可能分叉；`document.hidden` 时直接跳过重绘（沿用 1.0.1 的性能门控）。
+- 侧边栏窄宽度适配：标题行 `flex-wrap:nowrap` + 文本 `ellipsis`，按钮固定 22×22，320px 宽不折行、不横滚；颜色全部走 `--edge` / `--chipBg` / `--ptx` 等皮肤变量，无裸 hex。
+- 降级：客户端拿不到 React 时拒绝切换并留在悬浮球形态（不会出现空白页签）；侧边栏内不提供「重命名固定会话」（该行内编辑器为悬浮球面板专有，故按钮一并隐藏，不留死按钮）。
+
+### 一并包含
+- 1.0.1 的性能补丁：悬浮球可见性看门狗在 `document.hidden` 时跳过（后台标签页不再空转）。
 
 ## 1.0.0 (2026-11-25) — 稳定版
 
