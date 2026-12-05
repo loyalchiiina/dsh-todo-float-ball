@@ -1,3 +1,10 @@
+## 1.3.9 — 2026-12-05
+
+- 修复「重启」按钮：点按后客户端**无黑窗弹出**、退出后**自动重新拉起**（原为弹黑窗且退出后不自动开，需手动启动）。
+  - 黑窗：宿主派生重启脚本改用经典三参 `[WMIClass].Create(inner, $null, startup)` + `ShowWindow=0`，不再闪控制台窗口（原用 CIM `ProcessStartupInformation` 有隐式转换问题，已弃用）。
+  - 不自动拉起：拉起命令在「无附加参数」时不再生成 `-ArgumentList @()`（PowerShell 对空数组参数校验报错导致启动失败），改为仅在有参数时才拼该子句。
+- 文档与市场配图：新增「一键重启」效果动图 `docs/images/restart-demo.gif`，置于 `screenshots.json` 首位、README 效果图区首图。
+
 ## 1.0.1 — 2026-11-26
 
 - perf: 悬浮球可见性安全网轮询（2s）回调开头加 document.hidden 门控；窗口不可见时直接返回，不再每 2 秒跑一遍 applyBallVisibility / syncFromSessions / 主题与皮肤同步。理由 = 该定时器为永久常驻 safety net（旧 20 分钟上限被故意移除），后台时全是空转。
