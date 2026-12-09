@@ -11,3 +11,15 @@ __pycache__/
 dev-*.log
 *_console.log
 .agents/
+
+# 仓库根目录开发中间产物（2026-12-09 补；不会影响 docs/ 与 lib/）
+/_*
+/dev-*
+/detail-*.json
+/dev-*.yml
+/audit_*.cjs
+/boot-*.cjs
+/build_*
+/任务书-*.md
+/*.bak
+/*.bak-*

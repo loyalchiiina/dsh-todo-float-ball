@@ -1,3 +1,34 @@
+## 1.3.12 — 2026-12-09
+
+- **按钮 hover 在浅色主题下等于没有效果** —— 1.3.11 用的是 `rgba(255,255,255,.16)` 白色叠加：深色面板上能看见，浅色面板上白叠白几乎零变化（用户实测：「鼠标经过按钮没有明显的背景颜色变化，注意浅色和深色主题都得有」）。根因更靠前一层：1.3.11 写的是 `var(--ptx,#e6e6e6)` 这类主题变量，但 **`--ptx` / `--stA` / `--chipBg` 在运行时根本不存在**（插件里定义它们的 `varsCss` 从未被调用过），所以全部走 fallback，跟主题脱钩。
+  - 改法：**用 `@media (prefers-color-scheme: light)` 分主题写死叠加色**。理由是插件自身的 `isDark()` 唯一判据就是这条媒体查询，同源必然一致；此次改动在 legacy(graphite) 与 SK 两套皮肤下都生效。深色侧 `rgba(255,255,255,.18)` 提亮 + 边框 `.48` + `inset` 内光；浅色侧 `rgba(20,24,34,.12)` 压暗 + 边框 `.42`。
+  - 再加两层兜底：`background:color-mix(in srgb,currentColor 22%,transparent)`（媒体查询判错时按按钮字色也必有可见色差）；`html[data-theme='light'|'dark'] .tfb-btn:hover`（宿主用 `data-theme` 而非媒体查询时命中）。
+- **侧栏按钮过渡动画失效** —— `.tfb-side-btn` 的 `transition` 原本写的是 `filter`，1.3.11 改的是 `background`，属性对不上所以「颜色跳变、没有过渡」。改为 `transition:background-color .13s ease,border-color .13s ease,transform .09s ease`。
+- **侧栏按钮 hover 补浅色分支** —— 原来只有 `color-mix(var(--sb-fg) 22%)` 一条路径，`tfb-side-light` 类没挂上时会落回深色口径。补 `.tfb-side.tfb-side-light .tfb-side-btn:hover{background:rgba(20,24,34,.13)}` 与媒体查询兜底 `.14 / .26`。
+- **星标链接与「保持展开」选中态同步补背景** —— `a.tfb-btn.tfb-star-link:hover` 原只改字色，补 `background:rgba(255,255,255,.18)`；`.tfb-btn.tfb-on` 深色 `rgba(255,210,122,.10)` / 浅色 `rgba(255,210,122,.24)`，字色深色 `#ffd27a` / 浅色 `#8a5a00`。
+- **待办状态图标重设计（同心圆问题）** —— pending 项原来用字符 `"○"` 再加一圈 1px dashed 外框，形成「双环套」，且字符字形基线不在几何中心，看起来偏心、发脏。改为 **pending 不输出任何字符，由 CSS `radial-gradient(circle at 50% 50%, currentColor 0 2.1px, transparent 2.35px)` 在几何正中画实心点**，外圈保留虚线环 → 真正的同心。同时给 `.tfb-ico` 基类补 `box-sizing:border-box;line-height:1`（此前 12px 宽 + 2px 边框实际外径 16px、`✓` 也不居中）；侧栏 13px 版本点径单独适配为 `2.3px`，点色跟随 `var(--sb-pend)` 自动随主题变。
+- 两套 CSS 同步改（面板 1317 区 / 1617 区，侧栏 3069 区），`node --check` 通过、文件 UTF-8 无 BOM。
+## 1.3.11 — 2026-12-09
+
+- **热重载按钮真的能重载了**（1.3.10 只是把路由补齐，重载链路本身是断的）。1.3.10 的 `reloadOne(ctx, config, target)` 收到的是模块命名空间对象（`t.default || t`），`String(target)` 得到字面量 `[object Module]` 写进临时 `.mjs` 文件 → `import()` 必抛 SyntaxError → `LIVE.gen += 1` 永不执行 → 客户端轮询 8 秒后误报「客户端 bundle 没重建」。1.3.11 废弃临时副本方案，改为逐字照抄 dsh-skill-browser：
+  - `LIVE` 挂到 `globalThis`（`globalThis.__TFB_LIVE__`），跨模块实例共享 —— 原来 `var LIVE = {gen:1}` 是模块级，热重载造出的新实例自己那份 gen 从 1 开始，旧 handler 永远读不到递增；
+  - `selfReload` 用 `import(<本文件URL>?v=<ts>)` 重新导入自身模块，校验新的 `apply()` 存在，`LIVE.gen += 1`，再对新实例调一次 `fresh.apply(ctx, config, { hotReload: true })` 换掉正在服务的 handler；
+  - `apply(ctx, config, opts)` 新增第三参数与 `HOT` 标记：热重载路径只重挂 11 条 webServer 路由，**不重复注册 prompt 段、不重复挂硬门**（桩测试实测此前会 effect 3→4 泄漏）；路由注册体抽成具名 `registerRoutes`。
+- **胶囊改为单条覆盖式、2 秒消失**（照抄技能浏览器 showToast）：1.3.10 的队列版 `capDrain` 只 append 新元素、从不移除已显示的，连点几次就叠成一摞；`CAP_LIFE=5000` 停留 5 秒也过长。现在一个固定元素，新消息直接覆盖文本，2000ms 后淡出，永不累积。
+- **热重载流程去掉中间过渡提示**：1.3.10 会在「热重载中」与「完成」之间再插两条（「宿主半已重新挂载，等待客户端 bundle 更新…」「客户端模块已重建」），连点就在屏幕上摞成一片。1.3.11 只保留开始/结束两条，带条件改为照抄的 `v.gen > d.gen`、轮询 25 次 × 200ms、成功后 700ms `location.reload()`。
+- **三个按钮加 hover / active 反馈**（用户：「鼠标经过得有个显示效果吧，不知道点没点」）：`.tfb-btn:hover` 背景由 `rgba(255,255,255,.06)` 提到 `.16` 并加边框高亮，新增 `:active{transform:scale(.94)}` 按下反馈、`:focus-visible` 键盘焦点环、`transition` 过渡；侧边栏 `.tfb-side-btn:hover` 亮度由 `1.18` 提至 `1.35`，新增 `:active` 缩放与焦点环。两套主题 CSS 同步。
+
+## 1.3.10 — 2026-12-09
+
+- 修复「热重载 / 退出并重启 / 更新版本」三个按钮失灵。三处根因，逐一补：
+  - **宿主缺路由**：`lib/client.js` 一直在 POST `/reload`、轮询 `/rev`、POST `/restart-app`，但 `lib/index.js` 从未注册这些路径 → 一律 404 → 点了零反应。1.3.10 补齐 7 条路由：`/reload`、`/rev`、`/restart-info`、`/restart-app`、`/restart-log`、`/plugin-update`、`/plugin-update-apply`、`/plugin-update-log`（共 11 条，与 `/health`、`/client-alive`、`/skins-extra` 并列）。
+  - **更新按钮问错了宿主**：`dshUpdClick()` 里 `var base = "/dsh-skill-browser"` 写死成另一个插件，等于拿本插件包名去问技能浏览器的宿主半。改为 `/dsh-todo-float-ball`，并把 `?pkg=` 查询串改为 JSON body。
+  - **提示就地展开**：三条流程的反馈全塞在按钮旁边的一个 `<span>` 里（`__updMsgEl` + `insertBefore(btn.nextSibling)`），正是「小字在按钮上弹出」。改为 document 级胶囊弹层（fixed 右下角、共享队列、最多同时 3 条、自动淡出、`--dsw-alias-*` 令牌配色、暗/亮主题自适应、320px 窄宽不折行），与技能浏览器同一套交互。
+- 热重载实现改为「同目录临时副本再 import」：旧实现用 `import(import.meta.url + "?v=时间戳")`，URL 一变文件里所有相对 import 与 `import.meta.url` 定位都会漂移；临时副本落在原目录内、写完立刻删除（避免被 ESM 缓存成永久模块）。客户端改用 `/reload` 回包里的 `gen` 作基线轮询 `/rev`，不再依赖可能为 `undefined` 的 `d.gen`。
+- 重启流程：确认框 → POST `/restart-app`（回包带 `stage2` 通道）→ 胶囊提示「窗口即将关闭」与失败兜底「请手动彻底退出 DSH 客户端再启动」。
+- 自更新宿主侧移植自同作者 dsh-skill-browser：npmmirror 优先、npmjs 兜底、10 分钟缓存、拒绝 `link:`/`file:` 本地链接安装（不覆盖工作副本）、装前备份 `profile/package.json`、pnpm 失败降级 `npm install`、永不自我重启只回 `needRestart`。
+- 挂载方式：profile `package.json` 的 `dependencies` 与 `dsh.profile.bundles` 同时登记（bundles-only），不往 `cordis.patch.yml` 另插重复 id。
+
 ## 1.3.9 — 2026-12-05
 
 - 修复「重启」按钮：点按后客户端**无黑窗弹出**、退出后**自动重新拉起**（原为弹黑窗且退出后不自动开，需手动启动）。
