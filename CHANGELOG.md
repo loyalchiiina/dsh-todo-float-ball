@@ -1,3 +1,11 @@
+## 1.3.13 — 2026-12-15
+
+- **修复特定情况下搜索工具无法启动的硬门死锁** —— 旧硬门靠不存在的 `todo/write` 事件判断，且一旦本轮先发生其它调用，被拒绝的调用不会追加到事件流，`dispatchedThisTurn > 1` 会一直成立，后续连 `web_search` 等搜索也被拦住。改法：移除无效事件检查；为检索与天气类只读工具设白名单（`web_search`、`advanced_search`、`multi_search`、`research`、`cache_search`、`domain_search`、`platform_search`、`video_search`、`weather`）直接放行；新增每轮连续拒绝计数 `MAX_DENIALS_PER_TURN = 3`，达到上限自动放行并重置，`todo_write`、白名单工具调用与新 `turn/start` 也会清零，保留「先写 todo」纪律同时不再卡死工具链。
+- **取消启动阶段的时间线自动让位** —— `yieldedToTimeline` 固定为 `false`，todo 纪律与硬门默认注册；保留执行期时间线检测与只读 `conflict-check` 路由作为防冲突诊断，时间线接管 `todo_write` 时仍放行以免死锁。
+- **待办 / 进行中 / 完成图标与清单整理** —— 待办改为中性灰空心圆，进行中保留状态环，真正完成的保留 ✓；被抛弃任务使用红色圆圈斜杠归档图标，历史完成与历史抛弃分开展示；待办区最多展示 10 条实时条目，超出的归档到历史区，计数仍以当前快照去重，不让历史抬高进度。
+- **复制与按钮细节** —— 清单的复制按钮改为黑白线性双矩形图标，点击把该条完整内容填入当前聊天输入框（不自动发送），无可用输入框时退回剪贴板；修复深浅主题下按钮 hover / active 的反馈，部分皮肤下待办圆环颜色与字色不再过浅。
+- **适配最新 DSH 内核与发布物更新** —— `engines.dsh`、`peerDependencies`、`devDependencies` 的 DSH 范围统一为 `>=0.2.3-0 || >=0.3.0-0`，覆盖当前桌面实机 `0.3.0-rc.2` 并保留 0.2.3+ 向下兼容；同步中英 locale、完整中英 README、GitHub 描述、截图清单与 `screenshots.json`。四张宣传素材换新（GIF 演示 + 深色面板 + 展开面板 + 叠加实拍），旧七张已移除；叠加截图中的本机录屏路径已脱敏。**本插件不含截图功能或截图快捷键**，宣传图由外部录屏 / 截图工具制作。
+
 ## 1.3.12 — 2026-12-09
 
 - **按钮 hover 在浅色主题下等于没有效果** —— 1.3.11 用的是 `rgba(255,255,255,.16)` 白色叠加：深色面板上能看见，浅色面板上白叠白几乎零变化（用户实测：「鼠标经过按钮没有明显的背景颜色变化，注意浅色和深色主题都得有」）。根因更靠前一层：1.3.11 写的是 `var(--ptx,#e6e6e6)` 这类主题变量，但 **`--ptx` / `--stA` / `--chipBg` 在运行时根本不存在**（插件里定义它们的 `varsCss` 从未被调用过），所以全部走 fallback，跟主题脱钩。
@@ -735,7 +743,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - 🔴 **修复：胶囊（capsule）模式在无「进行中」任务时只显示裸数字**（用户实测反馈："展开的胶囊不显示待办的具体事项内容只有数字"，表现为 `待办 4/5`）。根因：`lib/client.js` 胶囊 sub 文本三级逻辑只认 `in_progress`（运行中任务），当清单为「全部 completed + 部分 pending」时取不到运行任务 → 回退成 `待办 N/M`。
 - 修复：新增 **pending 兜底**——胶囊文本三级优先：①有进行中 → `▶ 任务文本`；②无进行中但有 pending → `○ 首个待办文本`；③全部完成 → `✓ 全部完成 N/N`。数字仍保留在胶囊左侧 label（`4/5`），不再出现"只有数字没有内容"。
-- 备份：`lib/client.js.bak-20260917-capsule415`。验证：`node --check` 通过 + 复现脚本三例通过（`E:\DSHskills-test\_todo-plugin-fix-20260917\repro-415.js`）。
+- 备份：`lib/client.js.bak-20260917-capsule415`。验证：`node --check` 通过 + 复现脚本三例通过（`repro-415.js`）。
 - 生效：client-plugin HMR（需 `pnpm run dev:web` 在跑）或刷新/重启 DSH。
 
 ## [Unreleased] - 2026-09-17（本地改动，未发布）

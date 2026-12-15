@@ -1,268 +1,171 @@
 # dsh-todo-float-ball
 
-**Your AI agent runs long tasks — but its plan keeps scrolling out of sight. Turn it into a progress ball that never leaves the screen.**
-**让 AI 的任务清单常驻屏幕 —— DeepSeek Harness（DSH）进度悬浮球插件。**
+**Keep the AI's task list where you can actually see it: a draggable floating ball, a native right-sidebar Todo tab, and a compact capsule — live progress at a glance.**
 
-[![npm](https://img.shields.io/badge/npm-dsh--todo--float--ball-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-todo-float-ball)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%202.0.14-4f46e5)](https://github.com/loyalchiiina/dsh-todo-float-ball)
+[中文 README](README.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
-English | [简体中文](README.md)
+Current release: **v1.3.13** (2026-12-15)
+Verified on: **DSH Desktop 0.3.0-rc.2**
+Declared range: `engines.dsh >=0.2.3-0 || >=0.3.0-0`
 
----
+> [!IMPORTANT]
+> **About screenshots — straight answer:** this plugin has **no screenshot or screen-recording feature and no screenshot hotkey or global keyboard shortcuts**. The GIF and overlay images below show the plugin on screen, captured with external screen-recording/screenshot tools. The blue outline and drawing/color toolbar visible in the overlay image belong to that external tool, not to this plugin. See [Shortcuts & screenshots](#shortcuts--screenshots).
 
-## What it does · 一句话说明
+## What's new in v1.3.13
 
-When you give an AI agent a multi-step job in DSH, it records the plan with the built-in `todo_write` tool. The official UI renders that plan as a thin strip above the input box — **but the strip is easy to miss, scrolls away with the conversation, and folds itself while the agent is still working.** You end up hunting through the transcript to answer "how far along is it?"
-
-**dsh-todo-float-ball** moves that checklist onto a persistent floating ball:
-
-| The problem | What this plugin does |
-|---|---|
-| The plan strip scrolls away; progress is invisible | A ball **pinned to a window corner** (bottom-right by default; draggable, position remembered across restarts) |
-| You must expand a panel to see "how many are done" | The ball face shows **`done/total`** directly, with a progress ring |
-| You can't tell which item the agent is on right now | **The active task's name** appears on the ball; capsule mode shows only that line |
-| Several sessions running — you keep switching to check each | **Pin multiple sessions and the panel shows their progress side by side**, so parallel work is visible at a glance |
-| Hard to tell finished from unfinished | **Status colour at a glance**: pulsing orange = working, green = all done, blue = pending only, gray = no list |
-| Want to look back at previously planned tasks | **History archive**: when a new plan replaces the old one, the old tasks fold into a "history" section instead of vanishing |
-| The ball blocks your view | Hide it, collapse it to a capsule, or drag it — with per-session memory |
-
-**It is a pure, read-only companion**: the plugin never modifies the official panel, the conversation, or any other plugin.
-
-## Why it matters · 为什么值得装
-
-- **Built for long unattended runs** — DSH agents continue across many turns; you may not look at the screen for ten minutes. The orange glow and `3/8` tell you at a glance that work is still moving, and how far.
-- **Parallel sessions stop being guesswork** — pinning side-by-side columns puts two conversations' progress in one panel; no more clicking back and forth.
-- **Visually consistent with its siblings** — shares one **130-skin** catalogue with the `dsh-skill-browser` and `dsh-font-enhancer` balls, so all three switch together and match.
-- **One codebase, two targets** — identical behaviour on Desktop (Electron) and the web UI.
-- **Zero intrusion, zero config** — install and it works; no config files, no changes to the official UI. `Shadow DOM + all:initial` keeps styles isolated, so it cannot clash with your theme or skin plugins.
-- **Reliable data** — three-tier sync: the runtime's `sessions` service (authoritative projection) drives the ball; a debounced `MutationObserver` on the official todo panel and a passive transport tap are fallbacks that only speak when the service has produced nothing for that session. **Even when the official strip is collapsed — or unrendered — the ball still has the full list.**
+- **Search tools no longer get stuck behind the hard gate.** Read-only search and weather tools pass straight through. A per-turn escape valve opens after 3 consecutive denials and resets the count, preserving the "write the todo list first" rule without deadlocking the tool chain in edge cases.
+- **Clearer pending / in-progress / done markers.** Pending items use a neutral gray hollow ring, in-progress keeps its status ring, and completed keeps ✓. Abandoned older plans use a red circle-slash archive marker. The live area lists up to 10 items; overflow is archived in History.
+- **Copy into the chat composer.** Clicking a row's copy button inserts its full text at the caret in the current composer without sending it; if no usable composer is found, it falls back to the clipboard.
+- **Latest-kernel compatibility and refreshed release material.** The declared DSH range covers 0.3.0 prereleases and is running on the current desktop build. README, package descriptions, locales and promotional media are in sync with this release.
 
 ## Screenshots
 
-### Skin menu + floating ball
+### Recorded demo
 
-130 built-in skins grouped as 【官方主题】2 / 招牌特效 20 / 克制精选 8 / 浓郁深底 38 / 尘埃灰调 20 / 柔光深底 15 / 中性点缀 10 / 浅色纸面 17 — the ball redraws the moment you pick one, and "0 · 跟随系统" follows the OS light/dark mode automatically.
+![Todo Float Ball demo: live progress, expanded panel and history archive](docs/images/demo.gif)
 
-![Skin menu and floating ball](docs/images/skin-and-ball.png)
+*Recorded with an external screen recorder. It shows the real plugin UI; recording is not a built-in feature.*
 
-### Capsule mode + expanded panel
+### Task panel in a dark theme
 
-Right-click the ball to collapse it into a slim capsule (horizontal progress bar + running task name); left-click to open the full task panel.
+![Dark themed task panel: in progress, pending, completed and separate completed/abandoned history](docs/images/dark-panel.png)
 
-![Capsule mode and expanded panel](docs/images/capsule-and-panel.png)
+### Capsule and expanded panel
 
-### Settings → 「悬浮球导航」
+![Capsule mode toggled by right-click, with the expanded task panel](docs/images/expanded-panel.png)
 
-The shared settings section (provided by the sibling plugin `dsh-skill-browser`) where you toggle all three balls, pick each ball's skin, or send a ball back to the bottom-right corner.
+### Overlaid on a chat workspace
 
-![Settings page: floating ball navigation](docs/images/settings-ballnav.png)
+![The ball and right-side panel over the chat workspace; the blue frame and bottom toolbar belong to an external capture tool](docs/images/chat-overlay.png)
 
-## Basic usage · 基本用法
+*The blue frame and bottom toolbar are an external capture tool's UI, not part of this plugin. The local recording path visible in the capture has been redacted.*
 
-- **The ball** sits in a window corner at all times (default: bottom-right).
-- **Its face** shows live progress: `done/total`, with the active task's name underneath. A ring around it mirrors the same percentage.
-- **Click** the ball to expand the full task panel; **click again** (or press `Esc`) to fold it back.
-- **Right-click** to switch to capsule mode, which shows only the running task and the count.
-- **Drag** it anywhere; the position is remembered per profile. Drag it off-screen and it snaps back.
-- **Colour** tells you the state at a glance: pulsing orange = work in progress, green = all done, blue = pending only, gray = no list yet.
+## Shortcuts & screenshots
 
-It is a pure, read-only companion: the plugin never modifies the official panel, the conversation, or any other plugin.
-
-## 功能总览 · At a glance（中英对照 / Bilingual）
-
-### Floating ball · 悬浮球
-
-| 中文 | English |
+| Input | Actual behavior |
 |---|---|
-| 常驻可拖拽悬浮球（默认右下角），位置存 `localStorage` 并跨重启恢复，越界旧位置自动拉回 | Persistent draggable ball (default bottom-right); position saved to `localStorage` and restored across restarts, off-screen positions clamped back |
-| 球面实时显示 `done/total` + 当前进行中任务名（截断），随 todo_write 实时刷新 | Live `done/total` plus the active task's name on the ball face, updated in real time |
-| 状态颜色一眼可读：橙脉动=进行中 / 绿=全部完成 / 蓝=只有待办 / 灰=暂无清单 | Status colours at a glance: orange pulse = working, green = all done, blue = pending only, gray = no list |
-| 每项任务带图标与配色：✓ 完成（绿+删除线）、▶ 进行中（橙）、○ 待办（灰虚线） | Per-item icons & colours: ✓ done (green, strikethrough), ▶ in progress (orange), ○ pending (dashed gray) |
+| Left-click the ball | Toggle the task panel. If the pointer moves beyond a drag threshold, it is a drag instead of a click. |
+| Right-click the ball | Directly switch between the floating ball and capsule, and remember the choice. |
+| Press and drag | Move the ball. Its position is kept within the viewport and restored when possible after relaunch. |
+| `Enter` in the rename field | Commit the current session's new title. |
+| `Esc` in the rename field | Cancel this rename. |
+| Rename field loses focus | Commit the current value (existing behavior). |
 
-### Panel & data · 面板与数据
+- **The plugin registers no global keyboard shortcuts, key chords, double-click actions, long-press or wheel gestures.** It does not hook system-level keys or call `globalShortcut` / `accelerator`.
+- **Screenshot/recording is not a plugin feature.** The source contains no capture command, screenshot hotkey or recording button. Configure a shortcut in your OS or third-party capture tool if you need screenshots. No hotkey shown in promotional media implies that the plugin provides one.
+- **Want it less obtrusive?** Right-click the ball for the small capsule, or use the sidebar button in the panel to place the list in the host's native right-sidebar Todo tab.
 
-| 中文 | English |
-|---|---|
-| 点球折叠/展开面板，靠屏幕边缘自动翻侧 | Click to fold/expand; the panel flips sides near the screen edge |
-| 三路数据同步：**主** = 运行时 `sessions` 服务的权威投影帧；**兜底 1** = MutationObserver 抓官方 todo 面板；**兜底 2** = 被动拦截传输帧。兜底仅在权威通道对该会话尚无数据时才发言，官方面板折叠时也有完整清单 | Three-tier sync: **primary** = the runtime `sessions` service (authoritative projection); **fallback 1** = DOM observer on the official panel; **fallback 2** = passive transport tap. Fallbacks only speak while the authoritative channel has produced nothing for that session — full list even when the strip is collapsed |
-| Shadow DOM + `all:initial` 样式隔离，不进不出，主题/皮肤插件互不干扰 | Shadow DOM with `all:initial` — no style leaks in or out, immune to theme/skin plugins |
-| 桌面端（Electron）与网页端同一份代码双端可用 | One codebase for Desktop (Electron) and the web UI |
+## Three views
 
-### History & pinned sessions · 历史与固定会话
+| View | Where it lives | Highlights |
+|---|---|---|
+| Floating ball | Draggable overlay on the page | Always-visible percentage ring, `done / total`, and the name of the in-progress task; an empty list shows ✓. Shadow DOM isolates its styles from host CSS. |
+| Capsule | Toggle by right-clicking the ball | A minimal strip that reduces overlap. Click to open the full panel; right-click again to return to the ball. |
+| Native right-sidebar Todo tab | Host's own right sidebar | Shares the native sidebar layout and normally does not cover the conversation. Follows system light/dark appearance, not the ball's skin. Clicking the ball while the sidebar is open tells you to close the sidebar first. Closing the tab falls back to the floating ball and restores the capsule preference. |
 
-| 中文 | English |
-|---|---|
-| 快照合并不再冲掉旧任务——旧任务进入历史归档区 | Snapshots merge instead of replacing — older todos become a history archive |
-| **球上的数字只反映当前这一轮**（与官方进度条同口径），历史不会把分母撑大 | **The number on the ball covers the current round only** (same basis as the official strip); history never inflates the denominator |
-| **展开清单分两段**：上面是可折叠的历史（已完成历史 / 被抛弃的历史任务），中间一道分界线 `── 当前进度 · 5/10 完成 ──`，下面才是当前轮的任务 | **The expanded list has two sections**: collapsible history on top, a divider `── Current · 5/10 done ──` in the middle, the current round's todos below |
-| 行级 ✕ 隐藏、两个独立折叠行、🧹 批量清理、♻️ 一键恢复、📋 整行复制 | Per-row ✕ hide, two independent fold rows, 🧹 batch cleanup, ♻️ one-click restore, 📋 full-text copy |
-| 📌 固定会话与当前对话共用同一历史渲染器，状态按会话独立 | 📌 Pinned sessions render through the same history renderer, with per-session state |
-| ⇄ 布局切换：上下堆叠 ⇄ 左右并排（左当前列表、右固定会话，带列标题） | ⇄ layout switch: stacked ⇄ side-by-side (current + pinned columns with captions) |
+All three views surface the same live task state. The ball and capsule are two display variants at the same position; the right sidebar is a separate host view.
 
-### Discipline injection · 纪律注入
+## Features in detail
 
-| 中文 | English |
-|---|---|
-| 宿主端向每次会话系统提示注入 todo 纪律段（order=190，6 条规则，实测 498 字符）——装上插件即生效，无需加载技能 | Host injects a stable todo-discipline section (order=190, 6 rules, 498 chars measured) into every session — works the moment the plugin is installed |
-| 硬门：每轮首个工具调用若不是 todo_write 会被拒绝并提示补写（可用 `enforceFirstTodoWrite: false` 关闭） | Hard gate: the first tool call of each turn must be `todo_write` or it is denied (disable with `enforceFirstTodoWrite: false`) |
-| 只有显式布尔 `false` 才关闭；`"false"`/`0`/缺 config 均保持开启 | Only an explicit boolean `false` disables it; `"false"`/`0`/missing config keep it ON |
+### Floating ball and capsule
 
-### Skins & privacy · 皮肤与隐私
+- Live task state for the current session: pending (neutral gray hollow ring), in progress (animated status ring), truly completed (✓). The in-progress task's name appears on the ball.
+- Progress ring visualizes the percentage. `done / total` counts de-duplicated items in the current snapshot, so archived history cannot inflate progress.
+- Shadow DOM isolation; draggable with remembered position, constrained to the visible viewport so it is not lost after resizing or dragging near an edge.
+- Skins style the ball and panel. The sidebar follows the host's light/dark appearance.
 
-| 中文 | English |
-|---|---|
-| 三球共享 130 款皮肤目录，任一处切换全同步 | Shares the 130-skin catalogue across the three balls, synced everywhere |
-| 零遥测、零数据上传，仅一条本机回环健康路由 | Zero telemetry, zero data upload — just a loopback-only health route |
+### Task panel
 
-## Features
+- **Header:** click the title to rename inline (`Enter` / `Esc` / blur), handy for telling sessions apart.
+- **Summary:** completed, total, in-progress and history fold controls. Reminder toasts use a single overwriting notice, so consecutive messages do not pile up.
+- **Rows:** status icon + index + text. Long text is truncated in the row with the full text on hover. The live list shows up to 10 rows; extra live entries are archived into completed history.
+- **Copy button:** inserts that row's **full text** at the caret of the current chat composer without sending. If no usable composer is available, it falls back to the system clipboard and reports the result. The icon resets after repeated use.
+- **Hide button:** hides the row only in this session's display layer (`✕`) without changing host data or history. A footer entry restores hidden rows.
+- **Maintenance buttons in the header:** switch to the sidebar, skins menu, layout/pinning, forced ink color, check for updates, hot reload, restart-app prompt, refresh, and related controls. They use black-and-white line-style SVG icons with hover/active feedback adapted separately for dark and light themes.
 
-| Feature | Detail |
-|---|---|
-| Persistent floating ball | Always visible in the viewport, draggable anywhere, position saved to `localStorage` and restored across restarts (off-screen stale positions are clamped back) |
-| Live progress | `done/total` on the ball face plus the first active task's content (truncated), updated in real time |
-| Fold / expand | Click the ball to toggle the task panel; the panel opens next to the ball and flips sides when near the screen edge |
-| Status colors | Per-item icons and colors: ✓ completed (green, strikethrough), ▶ in progress (orange), ○ pending (dashed gray); ball itself: orange pulse / green / blue / idle gray |
-| Data sync (3 tiers) | **Primary**: `ctx.sessions.list.subscribe` — the runtime's authoritative `todos` projection, plus a 2 s pull as a safety net. **Fallback 1**: a debounced `MutationObserver` over `[data-testid="todo-panel"]`. **Fallback 2**: a passive tap on `window.fetch` and `WebSocket.onmessage` that only reacts to projection-shaped frames. Fallbacks are gated by `hasPrimaryData()` and stay silent once the service has spoken for a session |
-| Shadow DOM isolation | All UI lives inside an open Shadow DOM with `all:initial` — no style leaks in or out, immune to theme/skin plugins |
-| Dual-end support | Works in DSH Desktop (Electron window) and the web UI (browser) with the same code, because both render the same page; the UI mounts on `<html>` to dodge `transform`-related `position:fixed` breakage |
-| Privacy-friendly | Zero telemetry, zero data upload. The only host-side surface is a loopback-only health route (`/dsh-todo-float-ball/health`) |
-| **Discipline injection (v0.9.0)** | The host injects a 6-rule todo discipline (498 chars measured, `order=190`) into the system prompt of **every session** — **works as soon as the plugin is installed, no skill needs to be loaded**; turn it off with `injectDiscipline: false` |
-| **History archive & panel tools (v0.10.0)** | Merged snapshots no longer wipe older todos — they become a foldable history archive; per-row ✕ hide, two independent fold rows, 🧹 batch cleanup, ♻️ one-click restore, 📋 full-text copy; all counters reflect only the latest snapshot |
-| **Pinned-panel parity & layout switch (v0.11.0)** | 📌 pinned sessions render through the *same* history renderer as the current view (folds, 🧹, ♻️, per-session state and per-session action scoping); the panel header gained a ⇄ button to flip between a stacked layout and a side-by-side layout (left = current list, right = pinned sessions) with per-column captions |
+### History and multiple sessions
 
-## Pinned sessions & panel layout (v0.11.0)
+- **Completed and abandoned history are folded separately.** Completed items keep a check mark. Older items that are no longer in a new plan after being overwritten or interrupted get a red circle-slash marker. Both default to collapsed, are tracked per session, and can be shown, hidden or restored without permanently deleting the host's original data.
+- **Pin multiple sessions** side by side, each with its own progress and tasks. Switch between vertical and horizontal layout, rename pinned entries and unpin them individually.
+- **No cross-plan bookkeeping:** the authoritative session projection is primary, with observation of the official todo area as a fallback. Plan changes and history archiving use plan identity and de-duplication so an old plan does not push new progress backwards or inflate completion.
+- UI preferences such as session titles and hidden state stay local; nothing is uploaded to an account.
 
-- **One renderer, two lists** — the current conversation and every pinned (📌)
-  conversation are rendered by the same `historySectionHtml()` function: latest
-  snapshot flat, then `▾ Completed history (N)` and
-  `▸ Abandoned history tasks (M)`, each fold with its own 🧹, plus
-  `🧹 Clear all history` and `♻️ Restore all hidden history`. Pinned panels got
-  the last two rows for the first time in this release.
-- **Per-session state** — fold open/closed and hidden rows are keyed by session
-  id, so expanding or cleaning one conversation never moves another one; every
-  control carries the id of the list it was rendered for (`data-ownsid`).
-- **Stable snapshot boundary** — the snapshot/history split is taken on the raw
-  list and the hidden-row filter is applied afterwards, so hiding a snapshot row
-  can no longer drag an archived row into the live area or shift a fold count.
-- **⇄ layout switch** — stacked (current list above, pinned below) or
-  side-by-side (left current, right pinned). The preference is stored in
-  `localStorage["dsh-todo-float-ball-layout"]` and restored on load.
-- **Column captions** — in side-by-side mode the left column is captioned with
-  the current conversation title and the right one with `📌 固定会话`; in stacked
-  mode the captions stay hidden and nothing about the old layout changes.
+### Skins and readability
 
+- 130 skin resources: built-in `auto` (follow system) plus native dark/light choices, and 128 shared skins loaded on demand and shown in groups.
+- By default a skin applies to both the ball and panel; choose them separately if preferred. Auto mode follows the system appearance.
+- Force ink color to auto, black or white for better contrast on non-native skins and when official appearance sync is locked.
+- Pending rings use neutral gray, and text/status colors are tuned for dark and light themes so states are not just present but actually legible.
 
-## History & panel management (v0.10.0)
+### Update notice and when changes take effect
 
-A plan is rewritten many times during a long task. From v0.10.0 the panel keeps
-the **latest snapshot** as the live list and archives everything older instead
-of discarding it:
+- Both the panel and sidebar offer a **Check for updates** control. On user click it asks an npm mirror for the latest version (10-minute cache, fallback to another mirror). Feedback covers up-to-date, update available, checking/installing, success and failure. **Nothing is downloaded or installed silently in the background.**
+- If a newer version exists, clicking the update control again applies it inside the current DSH profile. On success it explicitly says: **fully quit the DSH client and start it again for the update to take effect**.
+- **⚡ Hot reload** reloads the client bundle and refreshes the page, useful for UI-only iteration. **Host-side code, dependencies and manifest changes still require fully quitting and relaunching DSH.** A page refresh is not a host restart.
+- **⏻ Restart app** attempts to relaunch the desktop client after confirmation. Save unfinished work first; if automatic relaunch is unavailable, fully quit and start DSH manually.
 
-- **Merge, not replace** — a fresh snapshot updates the leading `snapLen` rows
-  of the session bucket; previous items that are not part of the new snapshot
-  are appended after it, so old tasks never disappear.
-- **Statistics mean "the current plan"** — the ball face (`done/total`), the
-  progress ring, the header summary and the "N items left" notice count only
-  the latest snapshot (`snapshotList()`); history is a pure archive.
-- **Per-row hide (✕)** — hover a history row and click ✕ to hide it. Hidden
-  rows live in `localStorage` (`dsh-todo-float-ball-hidden-v1`, per session);
-  the data layer is untouched. Pinned (📌) sessions hide rows independently —
-  a hidden row in session A can never hide a row in session B (`data-ownsid`).
-- **Two fold rows** — `▾ Completed history (N)` and `▸ Abandoned history
-  tasks (M)` are independent collapsible rows (collapsed by default); the
-  latest snapshot always renders fully expanded.
-- **Batch cleanup (🧹)** — each fold row has a 🧹 button to clear that fold,
-  plus a `🧹 Clear all history (X)` row that hides both folds at once.
-- **One-click restore (♻️)** — `♻️ Restore all hidden history (X)` appears
-  only while something is hidden and unhides everything in the session.
-- **Row copy (📋)** — copies the *full* task text (not the 80-char display
-  truncation), with a real ✓/⚠ feedback.
+### Discipline injection and deadlock-safe hard gate
 
-## Discipline injection (v0.9.0)
+- The host injects todo discipline every turn: the list only grows, completed items remain marked completed, active work carries live progress, and written pending items are added to the list. The exact injected wording is authoritative.
+- The hard gate only enforces "call `todo_write` first this turn". To keep the tool chain usable, these read-only tools **always pass and never count as denials**: `web_search`, `advanced_search`, `multi_search`, `research`, `cache_search`, `domain_search`, `platform_search`, `video_search`, `weather`.
+- **Escape valve:** after 3 consecutive denials in a turn, later tools automatically pass and the denial counter resets. Calling `todo_write`, a whitelisted read-only tool, or starting a new turn also clears the count. The discipline still nudges the model to write the list first, but an edge case can never lock up search or the rest of the tool chain.
+- **Conflict handling with the official Timeline plugin:** v1.3.13 removes the startup-time auto-yield; todo discipline and the hard gate register by default. During dispatch, if Timeline has taken over `todo_write`, calls pass through so the gate never demands a tool that would itself be denied. A read-only `conflict-check` route reports Timeline status for diagnosis. If both enabled together still misbehave, disable one through the panel/settings and restart first.
 
-DSH skills are **loaded on demand**: a session that never loads the `todo-show-discipline` skill carries no todo rules at all. Since v0.9.0 the host half injects a stable "todo discipline" section into every session's system prompt, so **installing the plugin is enough** — independent of which skill got loaded, which preset is active, and whether you run Desktop or the web UI.
+## Install and update
 
-- **ON by default** (no `config` row means ON).
-- To turn it off: add `config: { injectDiscipline: false }` to this plugin's row in `cordis.patch.yml` (or your profile's patch layer), then **restart DSH**.
-- Only an explicit boolean `false` disables it; `"false"` / `0` / typos / a missing `config` all keep it ON (guards against accidental shutdown).
-- The injected text is deliberately short (a system-prompt section costs tokens in every session); the full rules stay in the `todo-show-discipline` skill, which is disabled for model invocation by default once this plugin is installed, and can be re-enabled if you uninstall the plugin.
+1. Open DSH's plugin market / plugin manager GUI and search for **Todo Float Ball / `dsh-todo-float-ball`** and install this plugin. Installation is managed by the host's `plugin_manager` (`install_bundle`). Do not hand-edit profiles or copy plugin folders directly into the runtime.
+2. The host plugin manager can also install the published npm package by name: <https://www.npmjs.com/package/dsh-todo-float-ball>.
+3. When an install or update tells you to restart, **fully quit the DSH client and launch it again**. The desktop host is a separate Node process; refreshing the page will not reload it.
+4. If the plugin is visible but a UI change does not appear, try a hard refresh (`Ctrl+Shift+R`) first, then verify the version shown in the panel or logs instead of trusting a stale screenshot.
 
-## Install
-
-The plugin is a standard DSH npm package (`dsh.bundle` self-declared). Two ways:
-
-### From npm (when published)
-
-```bash
-npm install dsh-todo-float-ball
-```
-
-Then add `"dsh-todo-float-ball"` to both `dependencies` and `dsh.profile.bundles` in your profile's `package.json` (e.g. `%USERPROFILE%\.dsh\profiles\desktop\package.json`), and restart DSH.
-
-### Manual
-
-Copy this package folder into your profile's `node_modules` (a real copy — do **not** use `link:` / `file:` dependencies, they can trigger DSH's install-recovery loop), then register it the same way and restart.
-
-After the restart you should see the ball in the bottom-right corner. Verify the host half with:
-
-```
-http://127.0.0.1:<your DSH port>/dsh-todo-float-ball/health
-→ {"ok":true,"plugin":"dsh-todo-float-ball","version":"<the installed package.json version>"}
-```
-
-**Use your actual port.** DSH Desktop defaults to `port: 0` (a fresh random port on every restart), so there is no fixed number to hardcode. Read it from the address bar of the DSH window, or pin it by setting `port` in `%USERPROFILE%\.dsh\desktop-preferences.json`. A fixed `43120` only applies if you set it yourself. The route is also loopback-only and refuses any non-renderer request with `403 Browser access is disabled`, so `curl` will not work unless you enable `browserAccess`.
-
-## How it works
-
-The official todo data is a **session projection**:
-
-1. `@deepseek-ai/dsh-tool-todo` registers the `todo_write` tool and a `todos` projection unit on `sessionProjections`; every call appends a `todo/write` snapshot to the session log.
-2. `@deepseek-ai/dsh-client-connection` broadcasts the current value as a control frame: `{type:"projection", sessionId, key:"todos", value:[{content,status}...]}`.
-3. `@deepseek-ai/dsh-client-ui-conversation` renders it as the plan strip above the input box (`[data-testid="todo-panel"]`).
-
-This plugin reads from all three surfaces without touching any of them, in strict priority order:
-
-- **Primary — `sessions` service**: the client half declares `inject: ["sessions"]` and subscribes to the runtime's global session registry (`ctx.sessions.list.subscribe`, with a 2 s pull as a safety net in case a callback stops firing after a shell rebuild). This channel is authoritative: it is the whole list, it carries history, and it wins every disagreement.
-- **Fallback 1 — DOM panel**: a debounced (200 ms) `MutationObserver` watches `[data-testid="todo-panel"]`, reads `li[data-status]` items when the strip is expanded, and parses the localized count label (e.g. "1 完成 · 2 进行中") when it is collapsed. It returns immediately whenever `hasPrimaryData()` says the service has already spoken for that session — otherwise the two channels would alternate on every observer tick and the ball would flicker.
-- **Fallback 2 — transport tap**: a one-time, defensive wrapper around `window.fetch` (cloning responses, text/json only) and `WebSocket.prototype.onmessage` (text frames) feeds every payload through a strict extractor that only reacts to objects shaped like projection frames, `todo/write` events, or `{todos:[...]}` snapshots. Malformed payloads are ignored; nothing is ever written back.
-
-All channels funnel into one normalizer: items are filtered to the three known statuses, blank contents are dropped, and unchanged lists are no-ops (cheap signature comparison). The **snapshot boundary** is taken from the authoritative frame length — `todo_write` replaces the whole list, so that frame *is* the live plan and everything merged in behind it is archive. That single rule is what keeps `done/total` matching the official panel; the pre-0.14.6 code used a monotonic high-water mark that could never shrink and drifted further off with every round.
-
-## FAQ
-
-**The ball doesn't show up.**
-Check the health URL above; if it responds, the host half is fine — the client bundle may have been blocked (look for `loaded without registering` in DSH logs; the bundle id must equal the package name). If it doesn't respond, the plugin isn't in your profile's bundles list.
-
-**Can I move the ball?**
-Yes — drag it anywhere. The position persists per browser/renderer profile. If a saved position somehow lands off-screen, the plugin clamps it back into the viewport on startup.
-
-**Does it work while the official strip is collapsed?**
-Yes. That is exactly why channel B exists: the official strip renders only a counts label when collapsed, while projection frames always carry the full list.
-
-**Does it slow the UI down?**
-No. The observer is debounced (200 ms), the transport tap only string-scans for `"todos"` before parsing, and the ball-respawn watchdog gives up after 300 × 2 s = 10 minutes (the visibility/sync poll is deliberately kept alive, because it is also how a skin switched from a sibling plugin reaches this ball).
-
-## Compatibility & tested versions
-
-- DSH core (`@deepseek-ai/dsh`): **0.2.3-alpha.2** (`engines.dsh` declares `>=0.2.3-0`)
-- DSH desktop: **official DeepSeek Harness 0.2.3-alpha.2** (desktop profile)
-- Node.js: `^22.19.0 || >=24.0.0`
-- Verified on the versions above; compatible with DSH core 0.2.3 and newer.
-
-### Relationship with the official Timeline plugin (mutual exclusion)
-
-The official `@deepseek-ai/dsh-timeline` (built into core 0.2.3, experimental, off by default) enables **"Replace Todo tools"** when turned on: it denies `todo_write` and takes over progress via task trees. This plugin's todo discipline and hard gate depend on `todo_write`. **Enabling both would deadlock, so as of v1.0.0 this plugin yields automatically**:
-
-- When Timeline is detected: no todo discipline prompt section and no `todo_write` hard gate are registered. The floating ball stays for display only, with a hover hint "yielded to official Timeline".
-- Load order independent: even if Timeline loads after this plugin, the gate re-checks before every tool dispatch and passes through the moment Timeline takes over.
-- You can keep this plugin installed while using official Timeline; turning Timeline off restores the discipline and hard gate automatically.
+> The Electron desktop app owns its profile exclusively; CLI commands against the desktop profile are rejected. Install and enable plugins through the client's plugin manager.
 
 ## Compatibility
 
-- DSH Desktop 2.x (desktop profile) and DSH web (web profile)
-- `peerDependencies`: `@deepseek-ai/cordis ^4.0.2`, `@deepseek-ai/dsh >=0.2.3-0`; the plugin otherwise talks to DSH through public service/DOM/HTTP surfaces
+| Item | This release |
+|---|---|
+| Published version | `1.3.13` |
+| Kernel verified live | DSH Desktop **0.3.0-rc.2** — reloaded in the current desktop runtime on 2026-12-15 and rechecked search/todo UI |
+| `engines.dsh` | `>=0.2.3-0 || >=0.3.0-0` (the compound union covers 0.3.0 prereleases while retaining 0.2.3+ compatibility) |
+| `@deepseek-ai/dsh` in peers/devDependencies | Same as above |
+| Declared Node runtime | `^22.19.0 || >=24.0.0` |
+| Primary verification target | Desktop on Windows. The client bundle declares the `web` platform; this release does not separately claim every other target was verified live. |
+
+> Compatibility statements are updated with new kernels. If your DSH version falls outside the declared range, the host may refuse installation or activation. Trust the actual startup log, panel version and host warnings.
+
+## Privacy and network
+
+- **Zero telemetry.** No analytics, usage statistics, uploaded tasks/conversation content or credential access.
+- The plugin exposes local loopback web routes for UI assets, refresh/reload, update status, restart assistance and Timeline conflict diagnostics. They do not proactively send data off-device.
+- **The only outbound network access for checking versions** happens when you click Check for updates: it queries an npm mirror. Clicking Apply update invokes the local package manager to install the chosen version and writes the current profile dependency. There is no background polling/telemetry.
+- Personal paths in the promotional overlay have been redacted; the original capture is not part of the npm/GitHub release package.
+
+## FAQ
+
+**Why does `web_search` still say it was denied by the hard gate?**
+Confirm that v1.3.13 is actually loaded: fully quit and relaunch DSH, then check the version in the panel/startup log. This release passes search tools through directly and opens the circuit breaker after 3 consecutive denials. If trouble persists, file an issue with the tool name and that turn's call order.
+
+**Task text or rings look too faint.**
+Check dark/light appearance first, then try forced black/white ink or a higher-contrast skin from the header. v1.3.13 switched pending hollow rings to neutral gray and strengthened button feedback in light themes.
+
+**The update installed successfully, but the UI still looks old.**
+Client UI can update with a hard refresh/hot reload. Dependency upgrades and host-side `lib/index.js` changes need a **full quit and relaunch of DSH**, not just a page refresh.
+
+**How do I take a screenshot? What is the screenshot hotkey?**
+This plugin cannot capture screenshots or record the screen and defines no such hotkey. Use an OS or third-party screenshot tool and set its shortcut there. If you want the todo text instead, use the row's Copy control; the plugin does not provide image export.
+
+**The ball/capsule disappeared.**
+Check whether you switched to the right-sidebar view (closing the tab should restore the ball). It may be resting at a viewport edge, though its position is constrained. Try toggling appearance or a hard refresh, then relaunch DSH if needed. Do not delete profile data files to reset it.
+
+**Why is an item under "abandoned" rather than "pending"?**
+It belonged to an earlier snapshot as unfinished work but is no longer present in the new plan. It is kept as an interrupted/overwritten plan for review. Truly completed items live under completed history; neither kind inflates current progress or alters host task data.
+
+## Development and verification
+
+- Repository: [loyalchiiina/dsh-todo-float-ball](https://github.com/loyalchiiina/dsh-todo-float-ball)
+- See [CHANGELOG.md](CHANGELOG.md) for release history. Before publishing, run `node --check`, JSON BOM checks, `npm pack --dry-run --json` asset allowlist checks, and GitHub/npm version consistency checks.
+- When filing an issue, include plugin version, DSH kernel version, theme and view (ball/capsule/sidebar), and that turn's tool-call order. Do not attach screenshots containing credentials or private content.
 
 ## License
 
-MIT
+[MIT](LICENSE) © loyalchiiina

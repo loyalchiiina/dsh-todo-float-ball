@@ -1,61 +1,35 @@
-# Todo Float Ball
+# Todo Float Ball · dsh-todo-float-ball
 
-> A floating task ball that keeps the live todo list on screen and injects the checklist discipline every turn.
+**Mantén visible el avance de las tareas de DeepSeek Harness: una bola flotante arrastrable, una pestaña nativa «Todo» en la barra lateral derecha y una cápsula compacta.**
 
-> Full documentation: [English README](README-en.md)
+[Documentación completa en inglés](README-en.md) · [中文](README.md)
 
-## What it does · 一句话说明
+## Novedades de v1.3.13
 
-> 📖 [Leer esta sección en el README principal](README-en.md#what-it-does-一句话说明)
+- **Las herramientas de búsqueda ya no se bloquean en casos límite.** Las herramientas de solo lectura de búsqueda y clima siempre pasan. Tras 3 rechazos consecutivos en un turno, una válvula de escape permite continuar y reinicia el contador, sin perder la disciplina de escribir primero el plan de tareas.
+- **Estados más legibles:** pendiente usa un anillo hueco gris neutro, en curso conserva su anillo animado y completado conserva ✓. Los elementos abandonados de planes anteriores se archivan aparte con un círculo rojo tachado. La lista activa muestra hasta 10 elementos; el excedente pasa al historial.
+- **Copiar al cuadro de chat:** el botón de copiar inserta el texto completo de la fila en la posición del cursor sin enviarlo. Si no hay un cuadro disponible, usa el portapapeles.
 
-## Why it matters · 为什么值得装
+## Vistas y funciones
 
-> 📖 [Leer esta sección en el README principal](README-en.md#why-it-matters-为什么值得装)
+- **Bola flotante:** anillo de porcentaje, `hechos / total` y nombre de la tarea en curso; se arrastra, recuerda la posición y aísla sus estilos con Shadow DOM.
+- **Cápsula:** clic derecho sobre la bola para alternar entre ambas y recordar la preferencia; clic para desplegar el panel completo.
+- **Pestaña nativa de la barra lateral derecha:** sigue el tema claro/oscuro del sistema y no tapa la conversación por defecto.
+- **Panel de tareas:** renombrar en línea, copiar una fila completa al cursor, ocultar o restaurar solo en la vista de esa sesión, historial de completados y abandonados por separado, hasta 10 elementos activos.
+- **Varias sesiones fijadas:** compara su avance en paralelo; diseños vertical u horizontal; renombra o desfija cada una.
+- **130 recursos de piel:** opciones nativas e integradas, 128 adicionales bajo demanda, sincronización o selección independiente y color de texto forzado.
+- **Actualizaciones manuales:** consulta desde el panel; si hay versión nueva, instálala y **cierra por completo DSH y vuelve a abrirlo** para aplicar cambios del host o dependencias. La recarga en caliente sirve para cambios de UI del cliente.
 
-## Screenshots
+## Atajos y capturas de pantalla
 
-> 📖 [Leer esta sección en el README principal](README-en.md#screenshots)
+- Clic izquierdo en la bola: abrir o cerrar el panel. Clic derecho: alternar bola/cápsula. Arrastrar: moverla.
+- `Enter` confirma y `Esc` cancela el campo de cambio de nombre.
+- **No hay atajos de teclado globales, ni combinaciones, ni doble clic, ni gestos registrados por el plugin.**
+- **Este plugin no incluye captura de pantalla, grabación de pantalla ni atajo de captura.** Las imágenes y el GIF se hicieron con herramientas externas; la barra de herramientas y el marco azul que aparecen en la captura superpuesta pertenecen a esa herramienta externa, no al plugin. Configura el atajo en tu sistema o herramienta de captura preferida.
 
-## Basic usage · 基本用法
+## Instalación, compatibilidad y privacidad
 
-> 📖 [Leer esta sección en el README principal](README-en.md#basic-usage-基本用法)
-
-## 功能总览 · At a glance（中英对照 / Bilingual）
-
-> 📖 [Leer esta sección en el README principal](README-en.md#功能总览-at-a-glance中英对照-bilingual)
-
-## Features
-
-> 📖 [Leer esta sección en el README principal](README-en.md#features)
-
-## Pinned sessions & panel layout (v0.11.0)
-
-> 📖 [Leer esta sección en el README principal](README-en.md#pinned-sessions-panel-layout-v0110)
-
-## History & panel management (v0.10.0)
-
-> 📖 [Leer esta sección en el README principal](README-en.md#history-panel-management-v0100)
-
-## Discipline injection (v0.9.0)
-
-> 📖 [Leer esta sección en el README principal](README-en.md#discipline-injection-v090)
-
-## Install
-
-> 📖 [Leer esta sección en el README principal](README-en.md#install)
-
-## How it works
-
-> 📖 [Leer esta sección en el README principal](README-en.md#how-it-works)
-
-## FAQ
-
-> 📖 [Leer esta sección en el README principal](README-en.md#faq)
-
-## Compatibility
-
-> 📖 [Leer esta sección en el README principal](README-en.md#compatibility)
-
-## License
-
-> 📖 [Leer esta sección en el README principal](README-en.md#license)
+- Instálalo desde el mercado de plugins de DSH o desde el gestor del host (`plugin_manager` / `install_bundle`); no edites manualmente el perfil de escritorio.
+- Versión actual **1.3.13**, probada en **DSH Desktop 0.3.0-rc.2**; rango declarado `engines.dsh >=0.2.3-0 || >=0.3.0-0`.
+- **Cero telemetría:** no envía estadísticas ni contenido de tareas. Solo consulta un espejo de npm cuando pulsas manualmente la comprobación de actualizaciones.
+- Licencia [MIT](LICENSE). Consulta la [documentación completa en inglés](README-en.md) para el funcionamiento detallado.
