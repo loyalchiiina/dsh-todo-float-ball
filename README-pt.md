@@ -4,8 +4,11 @@
 
 [Documentação completa em inglês](README-en.md) · [中文](README.md)
 
-## Novidades da v1.3.13
+## Novidades da v1.3.16
 
+- **Corrigido o seguimento do idioma do sistema.** O cliente agora declara o serviço `locale`; após encerrar totalmente o DSH e abri-lo de novo, a interface segue o idioma do sistema.
+
+- **8 idiomas conforme o sistema:** chinês, inglês, russo, japonês, espanhol, francês, alemão e português; toda a interface visível é localizada automaticamente.
 - **As ferramentas de pesquisa não ficam mais presas em casos extremos.** Ferramentas somente leitura de pesquisa e clima sempre passam. Após 3 recusas consecutivas no mesmo turno, uma válvula de escape libera a continuação e zera o contador, mantendo a disciplina de escrever primeiro a lista de tarefas.
 - **Estados mais legíveis:** pendente usa anel vazio cinza neutro, em andamento mantém o anel animado e concluído mantém ✓. Itens abandonados de planos anteriores vão para um histórico separado com círculo vermelho cortado. A lista ativa mostra até 10 itens; o excesso vai para o histórico.
 - **Copiar para a caixa de chat:** o botão de copiar insere o texto completo da linha na posição do cursor sem enviar. Se não houver caixa disponível, usa a área de transferência.
@@ -30,6 +33,6 @@
 ## Instalação, compatibilidade e privacidade
 
 - Instale pelo mercado de plugins do DSH ou pelo gerenciador do host (`plugin_manager` / `install_bundle`); não edite manualmente o perfil desktop.
-- Versão atual **1.3.13**, verificada no **DSH Desktop 0.3.0-rc.2**; faixa declarada `engines.dsh >=0.2.3-0 || >=0.3.0-0`.
+- Versão atual **1.3.16**, verificada no **DSH Desktop 0.3.0-rc.4**; faixa declarada `engines.dsh >=0.2.3-0 || >=0.3.0-0`.
 - **Zero telemetria:** não envia estatísticas nem conteúdo das tarefas. Consulta um espelho npm somente quando você clica manualmente em verificar atualizações.
 - Licença [MIT](LICENSE). Veja a [documentação completa em inglês](README-en.md) para detalhes.

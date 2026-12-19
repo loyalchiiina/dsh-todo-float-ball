@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Todo Float Ball",
-    "description": "Floating todo ball, native right-sidebar Todo tab, and capsule view for live progress, history, pinned sessions and 130 skins. Includes manual update checks and a todo-first gate with a search-tool escape valve for DSH 0.3.0-rc.2."
+    "description": "Floating todo ball, native right-sidebar Todo tab and capsule view with live progress, history, pinned sessions and 130 skins. Includes update checks and a todo-first gate with a search-tool escape valve for DSH 0.3.0-rc.4."
   }
 }

@@ -1,3 +1,17 @@
+## 1.3.16 — 2026-12-19
+
+- **修复客户端未注入 locale 服务导致语言不跟随**：`exports.inject` 未声明 `"locale"`，DSH 不会把 `ctx.locale` 注入客户端上下文，`getSnapshot()` 与 `subscribe()` 实际都拿不到。现补入 `"locale"` 服务声明；订阅成功后才置位 `TFB_LOCALE_WIRED`，避免初始化早期把未订阅状态误记为已完成。彻底退出 DSH 再启动后，界面应随系统语言切换。
+
+## 1.3.15 — 2026-12-19
+
+- **修复切回中文不生效**：DSH 的 locale 服务提供的是 `getSnapshot()`（快照字段 `active`），旧实现误用了不存在的 `get()`，导致切到其他语言后只能依赖遗留的 `__DSH_LOCALE__` / `<html lang>` 判断，切回中文时界面仍停留在上一语言。现改为优先读取 `ctx.locale.getSnapshot().active`，并让 `subscribe` 回调直接使用新快照重建 UI。已实测 `zh → en → de → zh → ja → zh → ru → zh` 往返切换正常。
+
+## 1.3.14 — 2026-12-19
+
+- **完整多语言适配** —— 新增中文、英文、俄文、日文、西班牙文、法文、德文、葡萄牙文 8 种语言词典，界面跟随 DSH 系统语言（`ctx.locale`）自动切换；覆盖悬浮球标题与胶囊、面板标题/空态、复制与隐藏操作、固定会话、历史归档、侧栏提示、主题菜单、重启提示等全部可见文案。补全 `locale/{zh,en,ru,ja,es,fr,de,pt}.json`，`meta.title` 与 `meta.description` 均按语言本地化。
+- **过长按钮与窄宽适配** —— 主题菜单的长名称改为单行省略号，面板摘要不再挤压标题；`.tfb-panel` 增加 `box-sizing:border-box`，修复 360px / 320px 窄宽下面板因 padding 多出 30px、右侧溢出视口的问题。实测 8 语在 360px 与 320px 下均无横向滚动、无按钮越界。
+- **适配最新内核** —— 更新描述与 locale 元数据中的适配版本为 DSH `0.3.0-rc.4`；`engines.dsh` 保持 `>=0.2.3-0 || >=0.3.0-0`。
+
 ## 1.3.13 — 2026-12-15
 
 - **修复特定情况下搜索工具无法启动的硬门死锁** —— 旧硬门靠不存在的 `todo/write` 事件判断，且一旦本轮先发生其它调用，被拒绝的调用不会追加到事件流，`dispatchedThisTurn > 1` 会一直成立，后续连 `web_search` 等搜索也被拦住。改法：移除无效事件检查；为检索与天气类只读工具设白名单（`web_search`、`advanced_search`、`multi_search`、`research`、`cache_search`、`domain_search`、`platform_search`、`video_search`、`weather`）直接放行；新增每轮连续拒绝计数 `MAX_DENIALS_PER_TURN = 3`，达到上限自动放行并重置，`todo_write`、白名单工具调用与新 `turn/start` 也会清零，保留「先写 todo」纪律同时不再卡死工具链。

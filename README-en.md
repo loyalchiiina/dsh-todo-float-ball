@@ -4,19 +4,20 @@
 
 [中文 README](README.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
-Current release: **v1.3.13** (2026-12-15)
-Verified on: **DSH Desktop 0.3.0-rc.2**
+Current release: **v1.3.16** (2026-12-19)
+Verified on: **DSH Desktop 0.3.0-rc.4**
 Declared range: `engines.dsh >=0.2.3-0 || >=0.3.0-0`
 
 > [!IMPORTANT]
 > **About screenshots — straight answer:** this plugin has **no screenshot or screen-recording feature and no screenshot hotkey or global keyboard shortcuts**. The GIF and overlay images below show the plugin on screen, captured with external screen-recording/screenshot tools. The blue outline and drawing/color toolbar visible in the overlay image belong to that external tool, not to this plugin. See [Shortcuts & screenshots](#shortcuts--screenshots).
 
-## What's new in v1.3.13
+## What's new in v1.3.16
 
-- **Search tools no longer get stuck behind the hard gate.** Read-only search and weather tools pass straight through. A per-turn escape valve opens after 3 consecutive denials and resets the count, preserving the "write the todo list first" rule without deadlocking the tool chain in edge cases.
-- **Clearer pending / in-progress / done markers.** Pending items use a neutral gray hollow ring, in-progress keeps its status ring, and completed keeps ✓. Abandoned older plans use a red circle-slash archive marker. The live area lists up to 10 items; overflow is archived in History.
-- **Copy into the chat composer.** Clicking a row's copy button inserts its full text at the caret in the current composer without sending it; if no usable composer is found, it falls back to the clipboard.
-- **Latest-kernel compatibility and refreshed release material.** The declared DSH range covers 0.3.0 prereleases and is running on the current desktop build. README, package descriptions, locales and promotional media are in sync with this release.
+- **Fixed system-language following.** The client now declares the `locale` service; after fully quitting and reopening DSH, the UI follows the system language.
+
+- **Eight UI languages follow the system language.** Chinese, English, Russian, Japanese, Spanish, French, German and Portuguese dictionaries localize the ball, capsule, panel, sidebar hints, theme menu and restart prompts.
+- **Long labels and narrow widths fixed.** Theme names, titles and summaries truncate on one line; the panel now uses `box-sizing:border-box`, so 360px / 320px widths no longer overflow to the right. All eight languages were measured with no horizontal scrolling or out-of-bounds buttons.
+- **Latest-kernel compatibility.** Verified on DSH Desktop 0.3.0-rc.4; `engines.dsh` remains `>=0.2.3-0 || >=0.3.0-0`.
 
 ## Screenshots
 
@@ -109,7 +110,7 @@ All three views surface the same live task state. The ball and capsule are two d
 - The host injects todo discipline every turn: the list only grows, completed items remain marked completed, active work carries live progress, and written pending items are added to the list. The exact injected wording is authoritative.
 - The hard gate only enforces "call `todo_write` first this turn". To keep the tool chain usable, these read-only tools **always pass and never count as denials**: `web_search`, `advanced_search`, `multi_search`, `research`, `cache_search`, `domain_search`, `platform_search`, `video_search`, `weather`.
 - **Escape valve:** after 3 consecutive denials in a turn, later tools automatically pass and the denial counter resets. Calling `todo_write`, a whitelisted read-only tool, or starting a new turn also clears the count. The discipline still nudges the model to write the list first, but an edge case can never lock up search or the rest of the tool chain.
-- **Conflict handling with the official Timeline plugin:** v1.3.13 removes the startup-time auto-yield; todo discipline and the hard gate register by default. During dispatch, if Timeline has taken over `todo_write`, calls pass through so the gate never demands a tool that would itself be denied. A read-only `conflict-check` route reports Timeline status for diagnosis. If both enabled together still misbehave, disable one through the panel/settings and restart first.
+- **Conflict handling with the official Timeline plugin:** v1.3.14 removes the startup-time auto-yield; todo discipline and the hard gate register by default. During dispatch, if Timeline has taken over `todo_write`, calls pass through so the gate never demands a tool that would itself be denied. A read-only `conflict-check` route reports Timeline status for diagnosis. If both enabled together still misbehave, disable one through the panel/settings and restart first.
 
 ## Install and update
 
@@ -124,8 +125,8 @@ All three views surface the same live task state. The ball and capsule are two d
 
 | Item | This release |
 |---|---|
-| Published version | `1.3.13` |
-| Kernel verified live | DSH Desktop **0.3.0-rc.2** — reloaded in the current desktop runtime on 2026-12-15 and rechecked search/todo UI |
+| Published version | `1.3.16` |
+| Kernel verified live | DSH Desktop **0.3.0-rc.4** — reloaded in the current desktop runtime on 2026-12-19 and rechecked search/todo UI |
 | `engines.dsh` | `>=0.2.3-0 || >=0.3.0-0` (the compound union covers 0.3.0 prereleases while retaining 0.2.3+ compatibility) |
 | `@deepseek-ai/dsh` in peers/devDependencies | Same as above |
 | Declared Node runtime | `^22.19.0 || >=24.0.0` |
@@ -143,10 +144,10 @@ All three views surface the same live task state. The ball and capsule are two d
 ## FAQ
 
 **Why does `web_search` still say it was denied by the hard gate?**
-Confirm that v1.3.13 is actually loaded: fully quit and relaunch DSH, then check the version in the panel/startup log. This release passes search tools through directly and opens the circuit breaker after 3 consecutive denials. If trouble persists, file an issue with the tool name and that turn's call order.
+Confirm that v1.3.16 is actually loaded: fully quit and relaunch DSH, then check the version in the panel/startup log. This release passes search tools through directly and opens the circuit breaker after 3 consecutive denials. If trouble persists, file an issue with the tool name and that turn's call order.
 
 **Task text or rings look too faint.**
-Check dark/light appearance first, then try forced black/white ink or a higher-contrast skin from the header. v1.3.13 switched pending hollow rings to neutral gray and strengthened button feedback in light themes.
+Check dark/light appearance first, then try forced black/white ink or a higher-contrast skin from the header. v1.3.16 retains the neutral-gray pending rings and light-theme button feedback introduced in v1.3.13/1.3.14.
 
 **The update installed successfully, but the UI still looks old.**
 Client UI can update with a hard refresh/hot reload. Dependency upgrades and host-side `lib/index.js` changes need a **full quit and relaunch of DSH**, not just a page refresh.
